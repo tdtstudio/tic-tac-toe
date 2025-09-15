@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cờ Caro 5x5 Multiplayer</title>
+    <!-- Facebook Instant Games SDK -->
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/fbinstant.7.0.js"></script>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #74ebd5, #acb6e5);
+            padding: 10px;
+            color: #333;
+            margin: 0;
+            overflow: hidden;
+        }
+        #gameArea {
+            margin: 10px auto;
+            max-width: 90%;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #board {
+            display: grid;
+            grid-template-columns: repeat(5, 50px);
+            grid-gap: 4px;
+            margin: 8px auto;
+            justify-content: center;
+        }
+        .cell {
+            width: 50px;
+            height: 50px;
+            background: #fff;
+            border: 1.5px solid #444;
+            border-radius: 8px;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+        }
+        .cell:hover {
+            background: #e0e0e0;
+            transform: scale(1.05);
+        }
+        .cell.x { color: #e63946; }
+        .cell.o { color: #1d3557; }
+        #message {
+            font-size: 16px;
+            color: #d81b60;
+            margin: 8px 0;
+        }
+        #turn {
+            font-size: 16px;
+            color: #2b2d42;
+            margin: 4px 0;
+        }
+        .avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            margin: 0 4px;
+            vertical-align: middle;
+        }
+        #buttonContainer {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        #restart, #share, #invite {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #restart {
+            background: #28a745;
+            color: white;
+        }
+        #restart:hover {
+            background: #218838;
+        }
+        #share {
+            background: #1877f2;
+            color: white;
+        }
+        #share:hover {
+            background: #165ebb;
+        }
+        #invite {
+            background: #ff6b6b;
+            color: white;
+        }
+        #invite:hover {
+            background: #ee5a52;
+        }
+        h1 {
+            font-size: 20px;
+            margin: 5px 0;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @media screen and (max-width: 600px) {
+            #gameArea {
+                padding: 6px;
+                max-width: 95%;
+            }
+            #board {
+                grid-template-columns: repeat(5, 45px);
+                grid-gap: 3px;
+                margin: 6px auto;
+            }
+            .cell {
+                width: 45px;
+                height: 45px;
+                font-size: 28px;
+                border: 1.5px solid #444;
+            }
+            h1 {
+                font-size: 18px;
+                margin: 4px 0;
+            }
+            #message {
+                font-size: 14px;
+                margin: 6px 0;
+            }
+            #turn {
+                font-size: 14px;
+                margin: 3px 0;
+            }
+            .avatar {
+                width: 20px;
+                height: 20px;
+                margin: 0 3px;
+            }
+            #restart, #share, #invite {
+                padding: 5px 10px;
+                font-size: 11px;
+                margin: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Cờ Caro 5x5 Multiplayer</h1>
+    <div id="gameArea">
+        <div id="playerInfo">
+            <p id="message"></p>
+            <p id="players">Người chơi 1: <span id="p1Name">Bạn</span> (X) | Người chơi 2: <span id="p2Name">Chờ bạn bè</span> (O)</p>
+            <p id="turn">Lượt: <img id="avatar1" class="avatar" src="" alt="Avatar 1" style="display:none;"> X <img id="avatar2" class="avatar" src="" alt="Avatar 2" style="display:none;"></p>
+        </div>
+        <div id="board">
+            <!-- 25 ô cho bàn 5x5 -->
+            <div class="cell" onclick="makeMove(0)"></div>
+            <div class="cell" onclick="makeMove(1)"></div>
+            <div class="cell" onclick="makeMove(2)"></div>
+            <div class="cell" onclick="makeMove(3)"></div>
+            <div class="cell" onclick="makeMove(4)"></div>
+            <div class="cell" onclick="makeMove(5)"></div>
+            <div class="cell" onclick="makeMove(6)"></div>
+            <div class="cell" onclick="makeMove(7)"></div>
+            <div class="cell" onclick="makeMove(8)"></div>
+            <div class="cell" onclick="makeMove(9)"></div>
+            <div class="cell" onclick="makeMove(10)"></div>
+            <div class="cell" onclick="makeMove(11)"></div>
+            <div class="cell" onclick="makeMove(12)"></div>
+            <div class="cell" onclick="makeMove(13)"></div>
+            <div class="cell" onclick="makeMove(14)"></div>
+            <div class="cell" onclick="makeMove(15)"></div>
+            <div class="cell" onclick="makeMove(16)"></div>
+            <div class="cell" onclick="makeMove(17)"></div>
+            <div class="cell" onclick="makeMove(18)"></div>
+            <div class="cell" onclick="makeMove(19)"></div>
+            <div class="cell" onclick="makeMove(20)"></div>
+            <div class="cell" onclick="makeMove(21)"></div>
+            <div class="cell" onclick="makeMove(22)"></div>
+            <div class="cell" onclick="makeMove(23)"></div>
+            <div class="cell" onclick="makeMove(24)"></div>
+        </div>
+        <div id="buttonContainer">
+            <button id="invite" onclick="inviteFriends()">Mời Bạn Bè</button>
+            <button id="restart" onclick="restartGame()">Chơi Lại</button>
+            <button id="share" onclick="shareResult()">Chia Sẻ</button>
+        </div>
+    </div>
+
+    <!-- Âm thanh cục bộ -->
+    <audio id="clickSound" src="click.mp3"></audio>
+    <audio id="winSound" src="win.mp3"></audio>
+
+    <script>
+        let player1 = { id: 'p1', name: 'Bạn', photo: '' };
+        let player2 = { id: 'p2', name: 'Chờ bạn bè', photo: '' };
+        let currentPlayer = 'X';
+        let board = Array(25).fill('');
+        let gameActive = true;
+        let contextId = '';
+        let isGameStarted = false;
+
+        if (typeof FBInstant !== 'undefined') {
+            FBInstant.initializeAsync()
+                .then(() => {
+                    console.log("Cờ Caro initialized on Facebook!");
+                    return FBInstant.startGameAsync();
+                })
+                .then(() => {
+                    console.log("Cờ Caro started on Facebook!");
+                    isGameStarted = true;
+                    loadPlayerInfo();
+                    contextId = FBInstant.context.getID() || '';
+                    if (contextId) {
+                        document.getElementById('p2Name').textContent = 'Bạn bè đã tham gia';
+                    }
+                })
+                .catch(err => console.error("Lỗi khởi tạo FBInstant:", err.message));
+        } else {
+            console.log("FBInstant không khả dụng, chạy cục bộ.");
+            document.getElementById('avatar1').src = 'https://via.placeholder.com/40?text=Bạn';
+            document.getElementById('avatar1').style.display = 'inline';
+        }
+
+        function loadPlayerInfo() {
+            try {
+                const player = FBInstant.player;
+                player1.name = player.getName();
+                player1.photo = player.getPhoto();
+                document.getElementById('p1Name').textContent = player1.name;
+                document.getElementById('avatar1').src = player1.photo;
+                document.getElementById('avatar1').style.display = 'inline';
+                if (contextId) {
+                    player2.photo = 'https://via.placeholder.com/40?text=Bạn+Bè';
+                    document.getElementById('avatar2').src = player2.photo;
+                    document.getElementById('avatar2').style.display = 'inline';
+                }
+            } catch (err) {
+                console.error("Lỗi lấy thông tin người chơi:", err.message);
+            }
+        }
+
+        function inviteFriends() {
+            console.log("Nút Mời Bạn Bè được nhấn");
+            if (typeof FBInstant === 'undefined' || !isGameStarted) {
+                alert('Mời bạn bè chỉ hoạt động trên Facebook Instant Games sau khi game khởi động!');
+                console.log("Mời bạn bè bị hủy vì FBInstant không khả dụng hoặc game chưa khởi động");
+                return;
+            }
+            FBInstant.context.chooseAsync({
+                filters: ['NEW_CONTEXT_ONLY'],
+                minSize: 2,
+                maxSize: 2
+            }).then(() => {
+                console.log("Context chọn thành công, gửi lời mời...");
+                return FBInstant.inviteAsync({
+                    count: 1,
+                    max: 5,
+                    text: 'Tham gia chơi Cờ Caro 5x5 với tôi!'
+                });
+            }).then(() => {
+                console.log('Mời bạn bè thành công! Chờ họ tham gia.');
+                contextId = FBInstant.context.getID();
+                loadPlayerInfo();
+            }).catch(err => {
+                console.error("Lỗi mời bạn bè:", err.message);
+                alert("Không thể mời bạn bè: " + err.message);
+            });
+        }
+
+        function makeMove(index) {
+            if (board[index] === '' && gameActive) {
+                board[index] = currentPlayer;
+                const cell = document.getElementsByClassName('cell')[index];
+                cell.textContent = currentPlayer;
+                cell.classList.add(currentPlayer.toLowerCase());
+                clickSound.play().catch(() => console.log("Lỗi phát âm thanh click"));
+                if (checkWin()) {
+                    document.getElementById('message').textContent = `${currentPlayer} thắng!`;
+                    gameActive = false;
+                    winSound.play().catch(() => console.log("Lỗi phát âm thanh thắng"));
+                    if (typeof FBInstant !== 'undefined' && isGameStarted) {
+                        FBInstant.updateAsync({
+                            action: 'CUSTOM',
+                            cta: 'Chơi lại',
+                            template: 'game_over',
+                            text: `${currentPlayer} đã thắng! Thử thách bạn bè nào!`
+                        }).catch(err => console.error("Lỗi update FBInstant:", err.message));
+                    }
+                } else if (board.indexOf('') === -1) {
+                    document.getElementById('message').textContent = 'Hòa!';
+                    gameActive = false;
+                    if (typeof FBInstant !== 'undefined' && isGameStarted) {
+                        FBInstant.updateAsync({
+                            action: 'CUSTOM',
+                            cta: 'Chơi lại',
+                            template: 'game_over',
+                            text: `Hòa! Bạn muốn chơi lại không?`
+                        }).catch(err => console.error("Lỗi update FBInstant:", err.message));
+                    }
+                } else {
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                    document.getElementById('turn').innerHTML = `Lượt: <img id="avatar1" class="avatar" src="${player1.photo}" alt="Avatar 1" style="display:${contextId ? 'inline' : 'none'};"> ${currentPlayer} <img id="avatar2" class="avatar" src="${player2.photo}" alt="Avatar 2" style="display:${contextId ? 'inline' : 'none'};">`;
+                }
+            }
+        }
+
+        function checkWin() {
+            const size = 5;
+            const toWin = 5;
+            const winConditions = [];
+
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col <= size - toWin; col++) {
+                    winConditions.push(
+                        Array.from({ length: toWin }, (_, i) => row * size + col + i)
+                    );
+                }
+            }
+
+            for (let col = 0; col < size; col++) {
+                for (let row = 0; row <= size - toWin; row++) {
+                    winConditions.push(
+                        Array.from({ length: toWin }, (_, i) => (row + i) * size + col)
+                    );
+                }
+            }
+
+            for (let row = 0; row <= size - toWin; row++) {
+                for (let col = 0; col <= size - toWin; col++) {
+                    winConditions.push(
+                        Array.from({ length: toWin }, (_, i) => (row + i) * size + (col + i))
+                    );
+                }
+            }
+
+            for (let row = 0; row <= size - toWin; row++) {
+                for (let col = toWin - 1; col < size; col++) {
+                    winConditions.push(
+                        Array.from({ length: toWin }, (_, i) => (row + i) * size + (col - i))
+                    );
+                }
+            }
+
+            return winConditions.some(condition =>
+                condition.every(index => board[index] === currentPlayer)
+            );
+        }
+
+        function restartGame() {
+            board = Array(25).fill('');
+            currentPlayer = 'X';
+            gameActive = true;
+            document.getElementById('turn').innerHTML = `Lượt: <img id="avatar1" class="avatar" src="${player1.photo}" alt="Avatar 1" style="display:${contextId ? 'inline' : 'none'};"> X <img id="avatar2" class="avatar" src="${player2.photo}" alt="Avatar 2" style="display:${contextId ? 'inline' : 'none'};">`;
+            document.getElementById('message').textContent = '';
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o');
+            });
+        }
+
+        function shareResult() {
+            console.log("Nút Chia Sẻ được nhấn");
+            if (typeof FBInstant === 'undefined' || !isGameStarted) {
+                alert('Chia sẻ chỉ hoạt động trên Facebook Instant Games sau khi game khởi động!');
+                console.log("Chia sẻ bị hủy vì FBInstant không khả dụng hoặc game chưa khởi động");
+                return;
+            }
+            FBInstant.shareAsync({
+                intent: 'SHARE',
+                text: `Tôi vừa chơi Cờ Caro 5x5! ${document.getElementById('message').textContent || 'Thử thách bạn bè nào!'}`,
+                data: { score: currentPlayer }
+            }).then(() => {
+                console.log('Chia sẻ thành công!');
+            }).catch(err => {
+                console.error("Lỗi chia sẻ FBInstant:", err.message);
+                alert("Không thể chia sẻ: " + err.message);
+            });
+        }
+    </script>
+</body>
+</html>
